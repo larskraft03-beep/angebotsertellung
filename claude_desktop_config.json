@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "schreinerei-kraft": {
+      "command": "py",
+      "args": [
+        "C:\\Users\\larsk\\Desktop\\KIntelligenz\\Angebotserstellung\\vs code\\angebotsertellung\\mcp_server.py"
+      ],
+      "env": {
+        "PYTHONPATH": "C:\\Users\\larsk\\Desktop\\KIntelligenz\\Angebotserstellung\\vs code\\angebotsertellung"
+      }
+    }
+  }
+}

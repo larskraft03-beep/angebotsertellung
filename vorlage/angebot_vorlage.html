@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+    color: #222;
+    background: white;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  .seite {
+    width: 210mm;
+    padding: 12mm 15mm 20mm 15mm;
+    margin: 0 auto;
+  }
+
+  /* ── Kopfzeile ── */
+  .kopfzeile {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6mm;
+  }
+
+  .empfaenger-block {
+    width: 55%;
+    font-size: 9.5pt;
+    line-height: 1.55;
+  }
+
+  .empfaenger-absender {
+    font-size: 7pt;
+    color: #777;
+    border-bottom: 1px solid #aaa;
+    padding-bottom: 1px;
+    margin-bottom: 4px;
+    text-decoration: underline;
+    text-underline-offset: 1px;
+  }
+
+  .firmen-block {
+    width: 42%;
+    text-align: right;
+    font-size: 9pt;
+    line-height: 1.5;
+  }
+
+  .firmen-logo {
+    display: block;
+    margin-left: auto;
+    max-width: 160px;
+    margin-bottom: 5px;
+  }
+
+  .firmen-name {
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #222;
+  }
+
+  .firmen-info {
+    color: #444;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+
+  .meta-tabelle {
+    margin-top: 8px;
+    font-size: 9pt;
+    border-collapse: collapse;
+    margin-left: auto;
+  }
+
+  .meta-tabelle td {
+    padding: 1px 4px;
+  }
+
+  .meta-tabelle td:first-child {
+    color: #555;
+    text-align: left;
+  }
+
+  .meta-tabelle td:last-child {
+    font-weight: bold;
+    text-align: right;
+  }
+
+  hr.trenn {
+    border: none;
+    border-top: 1px solid #999;
+    margin: 3mm 0;
+  }
+
+  /* ── Angebot-Titel ── */
+  h1.angebot-titel {
+    font-size: 13pt;
+    font-weight: bold;
+    color: #222;
+    margin: 4mm 0 2mm 0;
+    padding-bottom: 2mm;
+    border-bottom: 2.5px solid #5a8f2e;
+  }
+
+  /* ── Einleitungstext ── */
+  .einleitung {
+    font-size: 9.5pt;
+    line-height: 1.55;
+    margin-bottom: 3mm;
+  }
+
+  .produktbeschreibung {
+    font-size: 9.5pt;
+    line-height: 1.55;
+    margin-bottom: 4mm;
+    border-left: 3px solid #5a8f2e;
+    padding-left: 4mm;
+    color: #333;
+  }
+
+  /* ── Positionstabelle ── */
+  table.positionen {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1mm;
+    font-size: 9.5pt;
+  }
+
+  table.positionen thead tr {
+    background-color: #5a8f2e;
+  }
+
+  table.positionen thead th {
+    padding: 5px 6px;
+    text-align: left;
+    font-weight: bold;
+    font-size: 9.5pt;
+    color: white;
+  }
+
+  table.positionen thead th.r {
+    text-align: right;
+  }
+
+  table.positionen thead th.preis-header {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  table.positionen tbody tr {
+    border-bottom: 0.5px solid #ddd;
+  }
+
+  table.positionen tbody tr:nth-child(even) {
+    background-color: #f4f9ee;
+  }
+
+  table.positionen tbody tr.arbeitsaufwand-zeile td {
+    padding-top: 6px;
+    padding-bottom: 2px;
+    border-bottom: none;
+    font-size: 9pt;
+    color: #333;
+  }
+
+  table.positionen tbody tr.alternativ td {
+    color: #555;
+  }
+
+  table.positionen tbody td {
+    padding: 5px 6px;
+    vertical-align: top;
+  }
+
+  .col-pos   { width: 6%;  }
+  .col-menge { width: 13%; text-align: right; }
+  .col-text  { width: 55%; }
+  .col-ep    { width: 13%; text-align: right; white-space: nowrap; }
+  .col-gp    { width: 13%; text-align: right; white-space: nowrap; }
+
+  table.positionen tfoot tr.zwischensumme td {
+    border-top: 1.5px solid #333;
+    padding: 5px 6px;
+    font-weight: bold;
+  }
+
+  /* ── Summenblock ── */
+  .summen-block {
+    margin-top: 1mm;
+    font-size: 9.5pt;
+  }
+
+  table.summen {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  table.summen td {
+    padding: 3px 6px;
+    vertical-align: top;
+  }
+
+  table.summen td.label {
+    width: 74%;
+    color: #333;
+  }
+
+  table.summen td.betrag {
+    width: 13%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  table.summen td.leer {
+    width: 13%;
+  }
+
+  table.summen tr.netto-zeile td {
+    border-top: 1.5px solid #5a8f2e;
+  }
+
+  table.summen tr.brutto-zeile td {
+    border-top: 2px solid #5a8f2e;
+    border-bottom: 2px solid #5a8f2e;
+    font-weight: bold;
+    font-size: 10.5pt;
+    padding: 5px 6px;
+    color: #5a8f2e;
+  }
+
+  /* ── Grußformel Seite 1 ── */
+  .gruss-block {
+    margin-top: 8mm;
+    font-size: 9.5pt;
+    line-height: 1.6;
+  }
+
+  /* ── Seite 2 ── */
+  .seitenumbruch { page-break-before: always; }
+
+  .abschluss-block {
+    font-size: 9.5pt;
+    line-height: 1.6;
+    margin-bottom: 4mm;
+  }
+
+  .abschluss-block p {
+    margin-bottom: 3mm;
+  }
+
+  .hinweis-block {
+    border-top: 1px solid #aaa;
+    padding-top: 4mm;
+    font-size: 7.5pt;
+    color: #666;
+    line-height: 1.5;
+  }
+
+  .hinweis-block strong {
+    color: #444;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SEITE 1 ═══════════════ -->
+<div class="seite">
+
+  <!-- Kopfzeile -->
+  <div class="kopfzeile">
+
+    <div class="empfaenger-block">
+      <div class="empfaenger-absender">Schreinerei Kraft · Bergstraße 6-8 · 37235 Hessisch Lichtenau</div>
+      <br>
+      {{ kunde_name }}<br>
+      {% if kunde_adresse %}{{ kunde_adresse }}<br>{% endif %}
+      {% if kunde_telefon %}Tel.: {{ kunde_telefon }}<br>{% endif %}
+      {% if kunde_email %}{{ kunde_email }}{% endif %}
+    </div>
+
+    <div class="firmen-block">
+      <img src="logo.png" class="firmen-logo" alt="Schreinerei Kraft">
+      <div class="firmen-name">Schreinerei Kraft</div>
+      <div class="firmen-info">
+        Inhaberin Carmen Kraft<br>
+        Bergstraße 6-8<br>
+        37235 Hessisch Lichtenau<br>
+        Telefon: 05602 2724<br>
+        info@kraft-heli.de
+      </div>
+      <table class="meta-tabelle">
+        <tr>
+          <td>Kunden Nr.:</td>
+          <td>{{ kunden_nr if kunden_nr else '–' }}</td>
+        </tr>
+        <tr>
+          <td>Datum:</td>
+          <td>{{ datum }}</td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+
+  <hr class="trenn">
+
+  <!-- Titel -->
+  <h1 class="angebot-titel">Angebot Nr. {{ angebotsnummer }}</h1>
+
+  <!-- Einleitungstext -->
+  <div class="einleitung">
+    Wir bedanken uns für Ihr Interesse an unserer Arbeit und erlauben uns Ihnen wie folgt anzubieten:<br><br>
+    {{ leistungsbeschreibung }}
+  </div>
+
+  <!-- Produktbeschreibung (technische Details) -->
+  {% if produktbeschreibung %}
+  <div class="produktbeschreibung">{{ produktbeschreibung }}</div>
+  {% endif %}
+
+  <!-- Positionstabelle -->
+  <table class="positionen">
+    <thead>
+      <tr>
+        <th class="col-pos">Pos</th>
+        <th class="col-menge r">Menge</th>
+        <th class="col-text">Text</th>
+        <th class="col-ep preis-header">Einzelpreis<br>EUR</th>
+        <th class="col-gp preis-header">Gesamtpreis<br>EUR</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set ns = namespace(nr=0) %}
+      {% for pos in positionen %}
+      {% if pos.typ == 'arbeitsaufwand' %}
+      <tr class="arbeitsaufwand-zeile">
+        <td></td>
+        <td></td>
+        <td colspan="3" style="white-space: pre-line; font-weight: bold; padding-top: 6px;">Arbeitsaufwand:<br><span style="font-weight: normal;">{{ pos.bezeichnung }}</span></td>
+      </tr>
+      {% elif pos.typ == 'alternativ' %}
+      <tr class="alternativ">
+        <td style="text-align: center;">A</td>
+        <td style="text-align: right;">{{ "%.2f"|format(pos.menge|float) if pos.menge else '1,00' }} {{ pos.einheit }}</td>
+        <td style="white-space: pre-line;">{{ pos.bezeichnung }}</td>
+        <td style="text-align: right;">{% if pos.einzelpreis %}{{ pos.einzelpreis|eur }}{% endif %}</td>
+        <td style="text-align: right;">{% if pos.gesamt %}({{ pos.gesamt|eur }}){% endif %}</td>
+      </tr>
+      {% else %}
+      {% set ns.nr = ns.nr + 1 %}
+      <tr>
+        <td style="text-align: center;">{{ ns.nr }}</td>
+        <td style="text-align: right;">{{ "%.2f"|format(pos.menge|float) }} {{ pos.einheit }}</td>
+        <td style="white-space: pre-line;">{{ pos.bezeichnung }}</td>
+        <td style="text-align: right;">{{ pos.einzelpreis|eur }}</td>
+        <td style="text-align: right;">{{ pos.gesamt|eur }}</td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Summenblock -->
+  <div class="summen-block">
+    <table class="summen">
+      <tr class="netto-zeile">
+        <td class="label">Gesamt Netto</td>
+        <td class="leer"></td>
+        <td class="betrag">{{ summe_netto|eur }}</td>
+      </tr>
+      <tr>
+        <td class="label">zzgl. 19,00 % USt. auf</td>
+        <td class="betrag">{{ summe_netto|eur }}</td>
+        <td class="betrag">{{ mwst_betrag|eur }}</td>
+      </tr>
+      <tr class="brutto-zeile">
+        <td class="label">Gesamtbetrag</td>
+        <td class="leer"></td>
+        <td class="betrag">{{ summe_brutto|eur }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Grußformel -->
+  <div class="gruss-block">
+    <br>
+    Wir hoffen Ihnen ein gutes Angebot unterbreitet zu haben. Bei Auftragserteilung sichern wir Ihnen eine sach- und fachgerechte Arbeit zu.<br><br>
+    Für eine Rückmeldung zu diesem Angebot bedanken wir uns im voraus und verbleiben<br><br>
+    mit freundlichen Grüßen<br><br>
+    <strong>Schreinerei Kraft</strong>
+  </div>
+
+</div>
+
+<!-- ═══════════════ SEITE 2 ═══════════════ -->
+<div class="seite seitenumbruch">
+
+  <div class="kopfzeile">
+    <div class="empfaenger-block">
+      <div class="firmen-name" style="font-size: 10.5pt; font-weight: bold;">Schreinerei Kraft</div>
+      <div style="font-size: 9pt; color: #444; line-height: 1.5;">
+        Inhaberin Carmen Kraft<br>
+        Bergstraße 6-8, 37235 Hessisch Lichtenau
+      </div>
+    </div>
+    <div class="firmen-block">
+      <img src="logo.png" class="firmen-logo" alt="Schreinerei Kraft" style="max-width: 130px;">
+    </div>
+  </div>
+
+  <hr class="trenn">
+
+  <div class="abschluss-block">
+    <p>Dieses Angebot ist freibleibend und gilt 30 Tage ab Ausstellungsdatum.</p>
+    <p>Der Arbeitsaufwand ist auf Grund von Erfahrungswerten realistisch geschätzt und wird nach dem tatsächlichen Aufwand auf Nachweis abgerechnet.</p>
+    <p>Unser Ziel ist es, die Arbeiten termingerecht, sauber und zu Ihrer vollsten Zufriedenheit durchzuführen. Bitte zögern Sie nicht, uns bei Unklarheiten oder Änderungswünschen direkt anzusprechen.</p>
+  </div>
+
+  <hr class="trenn">
+
+  <div class="hinweis-block">
+    <strong>Hinweise zum Datenschutz &amp; Einsatz von KI</strong><br><br>
+    Ihre personenbezogenen Daten (Name, Adresse, Auftragsdaten) werden ausschließlich zur Angebots- und Auftragsabwicklung
+    verarbeitet und nicht an Dritte weitergegeben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Sie haben das Recht auf Auskunft,
+    Berichtigung und Löschung Ihrer Daten.<br><br>
+    <em>Hinweis zum KI-Einsatz: Dieses Angebot wurde mit Unterstützung von KI-gestützten Tools erstellt. Die inhaltliche
+    Verantwortung und Prüfung liegt vollständig beim ausstellenden Betrieb.</em>
+  </div>
+
+</div>
+
+</body>
+</html>

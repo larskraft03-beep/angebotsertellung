@@ -1,0 +1,9 @@
+weasyprint
+jinja2
+python-dotenv
+google-auth
+google-auth-oauthlib
+google-api-python-client
+anthropic
+mcp
+fdb

@@ -11,7 +11,18 @@
 | **Betrieb** | Schreinerei Kraft |
 | **Branche** | Handwerk – Fenster & Türen (Einbau) |
 | **Mitarbeiter** | ca. 6 |
-| **Ziel dieses Systems** | Sprachdiktate automatisch in fertige Angebots-PDFs + Gmail-Entwürfe umwandeln |
+| **Betreiber** | Lars Kraft (Sohn) – baut das System für seine Eltern |
+| **Ziel dieses Systems** | Sprachdiktate automatisch in fertige Angebots-PDFs + E-Mail-Entwürfe umwandeln |
+| **Übergeordnetes Ziel** | Zeitersparnis für Lars' Eltern durch maximale Prozessautomatisierung – als Vorbereitung einer vollständigen Firmenumstrukturierung |
+
+### Strategischer Hintergrund
+
+Lars plant eine **vollständige Firmenumstrukturierung** der Schreinerei Kraft. Das aktuelle Automatisierungssystem ist der erste Schritt: Laufende Prozesse (Angebotserstellung, E-Mail-Entwürfe, Preisberechnung) werden so weit wie möglich automatisiert, damit Lars' Eltern im Tagesgeschäft entlastet werden und Zeit für die Umstrukturierung entsteht.
+
+**Konsequenz für Entscheidungen:**
+- Immer die Lösung wählen, die den meisten manuellen Aufwand eliminiert
+- Bestehende Tools (z. B. Lexware) sind **temporär** und werden im Zuge der Umstrukturierung abgelöst – keine tiefen Integrationen bauen, die später schwer zu ersetzen sind
+- Neue Abhängigkeiten nur eingehen wenn sie langfristig tragfähig oder leicht austauschbar sind
 
 ---
 
@@ -124,9 +135,19 @@ Lars kann antworten mit z. B.:
 
 ---
 
-## 8. Gmail-Entwurf
+## 8. E-Mail-Entwurf (Gmail → Outlook)
 
-Nach der PDF-Erstellung wird automatisch ein **Gmail-Entwurf** erstellt:
+**Ziel-Plattform: Microsoft Outlook (Produktion)**
+**Test-Plattform: Gmail (Entwicklung & Tests)**
+
+Der E-Mail-Provider wird über die `.env`-Variable `EMAIL_PROVIDER` gesteuert:
+- `EMAIL_PROVIDER=gmail` → Testbetrieb via Gmail API
+- `EMAIL_PROVIDER=outlook` → Produktivbetrieb via Microsoft Graph API (Outlook)
+
+Für Outlook ist eine einmalige Azure App-Registrierung erforderlich (ca. 30 Min., kostenlos).
+Für Gmail läuft der Testbetrieb über das bestehende Google OAuth2-Setup.
+
+Nach der PDF-Erstellung wird automatisch ein **E-Mail-Entwurf** im konfigurierten Postfach erstellt:
 
 **E-Mail-Struktur:**
 ```
@@ -176,30 +197,41 @@ Claude Code pflegt automatisch eine Fehlerdatei `FEHLER_LOG.md` im Projektordner
 
 ---
 
-## 10. Systemarchitektur – WAT Framework
+## 10. Systemarchitektur – Claude Desktop App + MCP
 
-Dieses Projekt folgt der **WAT-Architektur** (Workflows, Agents, Tools). Die Grundidee: KI übernimmt Entscheidungen und Koordination – deterministischer Code übernimmt die Ausführung. Das macht das System zuverlässig und wartbar.
+Der Vater nutzt die **Claude Desktop App** (claude.ai) wie gewohnt – spricht rein, sagt "OK", fertig. Im Hintergrund läuft ein lokaler **MCP-Server** der alle Automatisierungen übernimmt.
 
-### Die drei Schichten
+```
+Claude Desktop App (claude.ai)
+        ↓ ruft Tools auf
+MCP-Server (mcp_server.py – läuft lokal auf dem Büro-PC)
+        ↓ ruft Python-Skripte auf
+tools/parse_diktat.py   → Diktat → JSON
+tools/berechne_preis.py → Preisberechnung
+tools/edit_angebot.py   → Änderungen
+tools/lexware_kunde.py  → Kundendaten (nur bei OK)
+tools/generate_pdf.py   → PDF
+tools/gmail_draft.py    → Gmail-Entwurf
+```
 
-**Layer 1 – Workflows (Die Anweisungen)**
-- Markdown-SOPs gespeichert in `workflows/`
-- Jeder Workflow beschreibt: Ziel, benötigte Eingaben, welche Tools zu nutzen sind, erwartete Ausgaben und wie mit Sonderfällen umgegangen wird
-- Geschrieben in Klartext – so wie man einem Mitarbeiter eine Aufgabe erklärt
+### MCP-Tools (sichtbar für Claude in der Desktop App)
 
-**Layer 2 – Agent (Die Entscheidungsinstanz)**
-- Das ist die Rolle von Claude Code
-- Workflow lesen → Tools in richtiger Reihenfolge ausführen → Fehler abfangen → bei Unklarheiten nachfragen
-- Claude verbindet Absicht (Workflow) mit Ausführung (Tool) – ohne alles selbst direkt zu erledigen
-- Beispiel: Für PDF-Generierung nicht selbst basteln, sondern `workflows/pdf_erstellen.md` lesen und dann `tools/generate_pdf.py` aufrufen
+| Tool | Was es tut |
+|---|---|
+| `diktat_verarbeiten` | Diktat parsen + Preise berechnen + Maske anzeigen |
+| `angebot_anzeigen` | Aktuelle Bearbeitungsmaske anzeigen |
+| `angebot_anpassen` | Änderung am Angebot vornehmen |
+| `angebot_abschliessen` | OK-Trigger: Lexware → PDF → Gmail |
 
-**Layer 3 – Tools (Die Ausführung)**
-- Python-Skripte in `tools/` – übernehmen die eigentliche Arbeit
-- API-Aufrufe, Dateitransformationen, PDF-Erstellung, Gmail-Entwurf
-- API-Keys und Zugangsdaten ausschließlich in `.env` – niemals im Code
-- Diese Skripte sind konsistent, testbar und schnell
+### Konfiguration
 
-> **Warum das wichtig ist:** Wenn KI jeden Schritt selbst ausführt, sinkt die Genauigkeit schnell. Bei 90% Genauigkeit pro Schritt sind es nach 5 Schritten nur noch 59% Gesamterfolg. Durch deterministische Skripte bleibt Claude auf Orchestrierung fokussiert.
+- MCP-Server: `mcp_server.py`
+- Desktop-App Konfig: `claude_desktop_config.json` → nach `%APPDATA%\Claude\` kopieren
+- System-Prompt für das Claude-Projekt: `projekt_prompt.md`
+
+### Warum lokal
+
+Die Claude Desktop App läuft auf Anthropics Servern – sie kann nicht direkt auf den lokalen Lexware-Server zugreifen. Der MCP-Server läuft auf dem Büro-PC und ist die Brücke zwischen Claude und den lokalen Ressourcen (Lexware, Dateisystem, PDF-Generierung).
 
 ---
 
@@ -278,8 +310,88 @@ schreinerei-kraft-angebote/
 - [ ] `angebot_vorlage.docx` – bestehende Angebotsvorlage
 - [ ] Kunden-E-Mail-Handling klären (manuell eintragen oder aus Kontaktliste?)
 - [ ] Gotenberg-Instanz URL eintragen (für PDF-Generierung via n8n/lokal)
+- [ ] Azure App registrieren für Outlook (Microsoft Graph API) → für Produktivbetrieb
+- [ ] `outlook_draft.py` erstellen (analog zu `gmail_draft.py`)
+- [ ] `EMAIL_PROVIDER` Variable in `.env` einrichten (gmail = Test, outlook = Produktion)
+- [ ] Claude API auf AWS Bedrock Frankfurt (eu-central-1) umstellen → DSGVO-konform
 
 ---
 
-*Version 1.1 – April 2025 | Schreinerei Kraft | WAT-Framework integriert*
+## 13. Produktiv-Checkliste – Wenn Lars bereit ist
+
+**Trigger:** Lars sagt sinngemäß eines der folgenden:
+- "Testversion läuft gut, ich möchte auf Produktion umstellen"
+- "Ich möchte Outlook verbinden"
+- "Ich möchte Lexware verbinden"
+- "Das System ist bereit für den echten Betrieb"
+
+**→ Claude ergänzt dann automatisch folgende TODOs und geht sie mit Lars durch:**
+
+### Schritt 1 – Outlook (E-Mail Produktion)
+- [ ] Azure-Konto anlegen (kostenlos, einmalig ~30 Min.)
+- [ ] Azure App registrieren → Microsoft Graph API Berechtigung `Mail.ReadWrite`
+- [ ] `CLIENT_ID`, `CLIENT_SECRET`, `TENANT_ID` in `.env` eintragen
+- [ ] `outlook_draft.py` fertigstellen und testen
+- [ ] `EMAIL_PROVIDER=outlook` in `.env` setzen
+- [ ] Gmail-Zugang aus `.env` entfernen (nicht mehr nötig)
+
+### Schritt 2 – DSGVO (Claude API absichern)
+- [ ] AWS-Konto anlegen (kostenlos, Kreditkarte nötig)
+- [ ] AWS Bedrock in Region `eu-central-1` (Frankfurt) aktivieren
+- [ ] Claude-Modell in Bedrock freischalten
+- [ ] `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` in `.env`
+- [ ] In allen `tools/*.py` den Anthropic-Client auf Bedrock umstellen
+- [ ] Testen: Diktat → Claude Bedrock → strukturierte Daten
+
+### Schritt 3 – Lexware (wenn bereit)
+- [ ] Prüfen: Läuft Lexware Office unter app.lexware.de? (→ Cloud-Version)
+- [ ] In Lexware: Einstellungen → API → API-Key generieren
+- [ ] `LEXWARE_API_KEY` in `.env` eintragen
+- [ ] `tools/lexware_kunde.py` erstellen: Kundensuche per Name → gibt Adresse/E-Mail zurück
+- [ ] `tools/lexware_angebot.py` erstellen: fertiges Angebot in Lexware speichern
+- [ ] Workflow anpassen: Kundendaten kommen aus Lexware, nicht aus Diktat
+- [ ] Testen: Name im Diktat → Lexware-Lookup → Angebot → in Lexware gespeichert
+
+> **Reihenfolge:** Erst Schritt 1, dann 2, dann 3. Nicht alles auf einmal.
+
+---
+
+## 14. Lexware – Temporäre Übergangslösung
+
+> **Wichtig:** Lexware ist eine **vorübergehende Lösung** und wird im Zuge der geplanten Firmenumstrukturierung abgelöst. Keine tiefen oder schwer rückbaubaren Integrationen bauen.
+
+**Aktueller Zweck:** Lexware als Brücke für Kundendaten und Angebotsspeicherung, solange kein Nachfolgesystem existiert.
+
+**Geplanter Ablauf nach Integration:**
+```
+[1] Lars spricht Diktat (nur Kundenname + Leistung)
+        ↓
+[2] System schlägt Kundennummer in Lexware nach (Name → Adresse, E-Mail etc.)
+        ↓
+[3] Nur Leistungsdaten gehen an Claude (keine Kundenadressen auf US-Servern)
+        ↓
+[4] Claude strukturiert Angebot (Leistung, Maße, Material, Preis)
+        ↓
+[5] Kundendaten aus Lexware + Angebotsdaten von Claude → lokal zusammenführen
+        ↓
+[6] PDF generieren + in Lexware abspeichern
+        ↓
+[7] E-Mail-Entwurf via Outlook erstellen
+```
+
+**Vorteile dieser Architektur:**
+- Kundendaten verlassen nie Deutschland (Lexware = lokal/deutsch)
+- Ein zentrales System für Angebote, Rechnungen, Kundenstamm
+- Kein doppeltes Erfassen von Kundendaten
+
+**Offene Fragen für Lexware-Integration:**
+- [ ] Lexware-Version prüfen: Hat sie eine API oder nur Datenbankzugriff?
+- [ ] Angebots-Export-Format klären (PDF direkt in Lexware oder als Anhang?)
+- [ ] Kundennummern-System: Wie sind Kunden in Lexware identifiziert?
+
+> **Hinweis:** Lexware-Integration erst angehen wenn Basis-Workflow (Diktat → PDF → Outlook) stabil läuft.
+
+---
+
+*Version 1.2 – April 2026 | Schreinerei Kraft | WAT-Framework integriert*
 *Nächste Überprüfung: nach 10 erstellten Angeboten oder bei Bedarf*

@@ -9,6 +9,12 @@ import json
 import base64
 import argparse
 from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).parent.parent / ".env")
+except ImportError:
+    pass
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
@@ -39,8 +45,11 @@ def lade_credentials():
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            flow = InstalledAppFlow.from_client_secrets_file(creds_datei, SCOPES)
-            creds = flow.run_local_server(port=0)
+            raise RuntimeError(
+                "Gmail-Token fehlt oder abgelaufen.\n"
+                "Bitte einmalig ausführen: py tools/gmail_auth.py\n"
+                "Danach funktioniert der automatische Gmail-Entwurf wieder."
+            )
         TOKEN_PATH.parent.mkdir(exist_ok=True)
         TOKEN_PATH.write_text(creds.to_json())
 
@@ -50,23 +59,19 @@ def lade_credentials():
 def erstelle_email_text(daten: dict) -> str:
     name = daten.get("kunde_name", "Damen und Herren")
     angebotsnr = daten.get("angebotsnummer", "")
-    leistung = daten.get("leistung", "die gewünschte Leistung")
-    material = daten.get("material", "")
-    termin = daten.get("wunschtermin") or "[TERMIN KLÄREN]"
-
-    material_satz = f" unter Verwendung von {material}" if material else ""
 
     return f"""Sehr geehrte/r {name},
 
-vielen Dank für Ihr Interesse an unseren Leistungen. Anbei erhalten Sie unser Angebot {angebotsnr} für {leistung}{material_satz}.
-
-Wir haben Ihren Wunschtermin {termin} vorgemerkt. Das detaillierte Angebot mit allen Positionen und Preisen finden Sie im beigefügten PDF.
+vielen Dank für Ihr Interesse an unseren Leistungen. Anbei erhalten Sie unser Angebot {angebotsnr} mit allen Details als PDF.
 
 Für Rückfragen stehen wir Ihnen jederzeit gerne zur Verfügung. Wir freuen uns auf eine gute Zusammenarbeit.
 
 Mit freundlichen Grüßen
 Schreinerei Kraft
-{os.getenv('KONTAKT_TELEFON', '[TELEFON]')} | {os.getenv('KONTAKT_EMAIL', '[EMAIL]')} | {os.getenv('KONTAKT_WEBSEITE', '[WEBSEITE]')}"""
+{os.getenv('KONTAKT_TELEFON', '[TELEFON]')} | {os.getenv('KONTAKT_EMAIL', '[EMAIL]')} | {os.getenv('KONTAKT_WEBSEITE', '[WEBSEITE]')}
+
+--
+Datenschutzhinweis: Ihre personenbezogenen Daten werden ausschließlich zur Angebotserstellung und Auftragsabwicklung gemäß Art. 6 Abs. 1 lit. b DSGVO verarbeitet und nicht an Dritte weitergegeben."""
 
 
 def erstelle_entwurf(daten: dict, pdf_pfad: Path):
@@ -110,7 +115,15 @@ def main():
     parser.add_argument("--pdf", required=True)
     args = parser.parse_args()
 
-    daten = json.loads(Path(args.daten).read_text(encoding="utf-8"))
+    raw = Path(args.daten).read_bytes()
+    for enc in ("utf-16", "utf-8-sig", "utf-8", "latin-1"):
+        try:
+            daten = json.loads(raw.decode(enc))
+            break
+        except (UnicodeDecodeError, ValueError):
+            continue
+    else:
+        raise ValueError(f"Konnte {args.daten} nicht dekodieren")
     pdf_pfad = Path(args.pdf)
 
     if not pdf_pfad.exists():

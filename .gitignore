@@ -2,6 +2,7 @@
 .env
 gmail_credentials.json
 .tmp/gmail_token.json
+.tmp/outlook_token.json
 
 # Ausgaben & Temporäres
 output/

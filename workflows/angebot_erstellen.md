@@ -1,56 +1,70 @@
 # Workflow: Angebot erstellen (Diktat → PDF → Gmail-Entwurf)
 
 ## Ziel
-Aus einem Sprachdiktat von Lars ein vollständiges, geprüftes Angebots-PDF erstellen und als Gmail-Entwurf bereitstellen.
+Aus einem Sprachdiktat ein vollständiges Angebots-PDF erstellen und als Gmail-Entwurf bereitstellen. Kundendaten kommen aus Lexware (nur bei Abschluss).
 
-## Benötigte Eingaben
-- Sprachdiktat (Text oder Transkript)
-- `preisliste.md` (muss vorhanden sein)
-- `vorlage/angebot_vorlage.docx` (muss vorhanden sein)
-
-## Schritte
+## Ablauf
 
 ### Schritt 1 – Diktat parsen
-Tool aufrufen: `tools/parse_diktat.py`
-- Eingabe: Diktat-Text
-- Ausgabe: JSON mit allen erkannten Feldern
-- Fehlende Pflichtfelder werden als `null` zurückgegeben
+```bash
+python tools/parse_diktat.py "<diktat-text>" > .tmp/angebot_aktuell.json
+```
+Ausgabe: JSON mit allen erkannten Feldern (fehlende = null).
 
 ### Schritt 2 – Pflichtfelder prüfen
-Folgende Felder müssen gefüllt sein (siehe KONTEXT.md §3):
-- `kunde_name`, `kunde_adresse`, `leistung`, `masse`, `material`, `preis`
+Fehlende Felder → konkret nachfragen, niemals raten.
 
-Für jedes fehlende Feld: **Konkret nachfragen – niemals raten oder erfinden.**
-Wunschtermin fehlt → Platzhalter `[TERMIN KLÄREN]` setzen (einzige Ausnahme).
+| Feld | Wenn fehlt |
+|---|---|
+| `kunde_name` | Nachfragen |
+| `leistung` | Nachfragen |
+| `masse` | Nachfragen |
+| `material` | Nachfragen |
+| `wunschtermin` | Platzhalter `[TERMIN KLÄREN]` |
+| Adresse / E-Mail | Kommt aus Lexware beim OK-Schritt |
 
 ### Schritt 3 – Preisberechnung
-Tool aufrufen: `tools/berechne_preis.py`
-- Eingabe: Material, Maße, Stückzahl aus geparsten Daten
-- Ausgabe: Nettobetrag, MwSt. (19%), Bruttobetrag
-- Wenn Position nicht in Preisliste: Platzhalter `[PREIS KLÄREN]` + Hinweis an Lars
+```bash
+python tools/berechne_preis.py --daten .tmp/angebot_aktuell.json
+```
+Ergebnis (`summe_netto`, `mwst_betrag`, `summe_brutto`) in `.tmp/angebot_aktuell.json` einarbeiten.
 
 ### Schritt 4 – Bearbeitungsmaske anzeigen
-Übersicht aller Felder ausgeben (Format siehe KONTEXT.md §5).
-Warten auf Bestätigung von Lars:
-- `ja` → weiter zu Schritt 5
-- `[Feldname]: [Wert]` → Feld aktualisieren, Maske erneut anzeigen
+Format siehe CLAUDE.md. Warten auf Eingabe des Benutzers.
 
-### Schritt 5 – PDF generieren
-Workflow lesen: `workflows/pdf_generieren.md`
-Tool aufrufen: `tools/generate_pdf.py`
+**Mögliche Antworten:**
+- Änderungsangabe → Schritt 4a
+- "OK" / "Fertig" / "Gut so" → Schritt 5
 
-### Schritt 6 – Gmail-Entwurf erstellen
-Workflow lesen: `workflows/gmail_entwurf.md`
-Tool aufrufen: `tools/gmail_draft.py`
+### Schritt 4a – Änderung verarbeiten
+```bash
+python tools/edit_angebot.py --angebot .tmp/angebot_aktuell.json "<änderung>"
+```
+Dann zurück zu Schritt 4 (Maske erneut zeigen).
 
-### Schritt 7 – Abschluss
-- Lars informieren: PDF-Pfad + Gmail-Entwurf-Link
-- Fehler aus diesem Durchlauf (falls vorhanden) in `FEHLER_LOG.md` eintragen
+### Schritt 5 – Pipeline ausführen (bei OK)
+```bash
+python tools/angebot_pipeline.py --angebot .tmp/angebot_aktuell.json
+```
+
+Die Pipeline erledigt intern:
+1. Angebotsnummer generieren (falls fehlend)
+2. Lexware-Verbindung öffnen → Kundendaten holen → Verbindung sofort trennen
+3. PDF generieren (`tools/generate_pdf.py`)
+4. Gmail-Entwurf erstellen (`tools/gmail_draft.py`)
+5. Angebot in Lexware vermerken (`tools/lexware_kunde.py`)
+
+### Schritt 6 – Abschluss
+- PDF-Pfad ausgeben
+- Hinweis auf Gmail-Entwurf
+- Fehler in `FEHLER_LOG.md` eintragen (falls aufgetreten)
 
 ## Sonderfälle
+
 | Situation | Verhalten |
 |---|---|
-| Maß aus Diktat unklar | Originalpassage zitieren + konkrete Frage |
-| Preis nicht in Preisliste | Platzhalter setzen + Hinweis |
-| Vorlage nicht gefunden | Fehler ausgeben, Abbruch mit Hinweis |
-| Gmail-API-Fehler | Fehler loggen, E-Mail-Text trotzdem ausgeben |
+| Maß unklar | Originalpassage zitieren + konkrete Frage |
+| Material nicht in Preisliste | Platzhalter `[PREIS KLÄREN]` + Hinweis |
+| Lexware nicht erreichbar | Warnung ausgeben, weiter ohne Adresse |
+| Gmail-API-Fehler | Fehler loggen, E-Mail-Text im Chat ausgeben |
+| Vorlage fehlt | Fehler + Abbruch mit klarem Hinweis |

@@ -1,0 +1,76 @@
+{
+  "angebotsnummer": "20261054",
+  "datum": "09.04.2026",
+  "kunden_nr": "11954",
+  "kunde_name": "Familie Mustermann",
+  "kunde_adresse": "Musterstraße 12\n37235 Hessisch Lichtenau",
+  "kunde_telefon": "05602 1234",
+  "kunde_email": "larskraft03@gmail.com",
+  "leistungsbeschreibung": "Fenstererneuerung ausführen in Ihrem Wohnhaus gemäß Absprache.",
+  "produktbeschreibung": "Kunststoff-Fenster System Rehau Euro Design innen weiß und außen Dekor braun, mit umlaufender eckverschweißter Dichtung, erforderlicher Stahlarmierung, verdecktliegender Einhand-Dreh-Kippbeschlag Fabr. Winkhaus mit Standart Sicherheit im Basisbeschlag. Wärmeschutz-Verglasung 1,1 W/m²K, Fenster liefern lt. Aufstellung.",
+  "positionen": [
+    {
+      "menge": 2.0,
+      "einheit": "Stück",
+      "bezeichnung": "einflgl. Dreh- Kippfenster\n123-72cm breit / 60-96cm hoch",
+      "einzelpreis": 370.00,
+      "gesamt": 740.00
+    },
+    {
+      "menge": 1.0,
+      "einheit": "Stück",
+      "bezeichnung": "zweiflgl. Dreh- Kippfenster mit festem Pfosten\n249cm breit / 123cm hoch",
+      "einzelpreis": 970.00,
+      "gesamt": 970.00
+    },
+    {
+      "menge": 2.6,
+      "einheit": "lfm.",
+      "bezeichnung": "Rolloführungsschiene Neubau in Dekor",
+      "einzelpreis": 22.50,
+      "gesamt": 58.50
+    },
+    {
+      "menge": 1.0,
+      "einheit": "Stück",
+      "bezeichnung": "Mehrpreis für Ausführung in System Synego\nmit 80mm Bautiefe und 6/7 Kammertechnik, Uf 0,9 W/m²K und\n3-fach Verglasung mit warmer Kante für den gesamten Auftrag",
+      "einzelpreis": 350.00,
+      "gesamt": 350.00
+    },
+    {
+      "menge": 1.0,
+      "einheit": "Stück",
+      "bezeichnung": "Wärmeschutzglas beschichtet und gasgefüllt\n2x 4mm Planilux mit 16mm LZR\n55cm breit / 90cm hoch",
+      "einzelpreis": 65.00,
+      "gesamt": 65.00
+    },
+    {
+      "typ": "arbeitsaufwand",
+      "bezeichnung": "Neue Fenster einbauen, von innen und außen verkleiden\nund versiegeln in fertiger Arbeit."
+    },
+    {
+      "menge": 8.0,
+      "einheit": "Std.",
+      "bezeichnung": "Geselle Keim",
+      "einzelpreis": 68.00,
+      "gesamt": 544.00
+    },
+    {
+      "menge": 8.0,
+      "einheit": "Std.",
+      "bezeichnung": "Lehrling bis zum 2. Lehrjahr",
+      "einzelpreis": 32.00,
+      "gesamt": 256.00
+    },
+    {
+      "menge": 1.0,
+      "einheit": "Stück",
+      "bezeichnung": "Entsorgung Fenster",
+      "einzelpreis": 40.00,
+      "gesamt": 40.00
+    }
+  ],
+  "summe_netto": 3023.50,
+  "mwst_betrag": 574.47,
+  "summe_brutto": 3597.97
+}
